@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==================== ENUMS ====================
+
+enum MemberRole {
+  OWNER
+  MEMBER
+}
+
+enum AccountType {
+  CHECKING      // Conta corrente (ex: Caixa)
+  CASH          // Dinheiro em espécie
+  CREDIT_CARD   // Cartão de crédito (ex: MercadoPago)
+  SAVINGS       // Reserva / Poupança
+}
+
+enum InvoiceStatus {
+  OPEN
+  CLOSED
+  PAID
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  INVOICE_PAYMENT
+}
+
+enum CostNature {
+  FIXED         // Financiamento, Condomínio, Seguros
+  VARIABLE      // Mercado, Lanche, Farmácia, Gasolina
+  SUBSCRIPTION  // Spotify, HBO, Academia, Meli+, IA
+  SEASONAL      // IPTU, IPVA, Licenciamento, Presentes
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ReimbursementStatus {
+  PENDING
+  RECEIVED
+}
+
+// ==================== USUÁRIOS E FAMÍLIA (OPCIONAL) ====================
+
+model Household {
+  id        String   @id @default(uuid())
+  name      String   // Ex: "Família Henrique & Kauterine"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users   User[]
+  invites HouseholdInvite[]
+}
+
+model HouseholdInvite {
+  id          String    @id @default(uuid())
+  householdId String
+  createdById String
+  code        String    @unique // Ex: "FAM-8K2P"
+  email       String?   // Opcional: restringe o convite a um e-mail específico
+  expiresAt   DateTime
+  usedAt      DateTime?
+  usedById    String?
+  createdAt   DateTime  @default(now())
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdBy User      @relation("InviteCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  usedBy    User?     @relation("InviteRedeemer", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@index([householdId])
+  @@index([code])
+}
+
+model User {
+  id            String      @id @default(uuid())
+  householdId   String?     // Opcional: usuário pode usar o app 100% individual
+  householdRole MemberRole? // Preenchido apenas quando vinculado a um Household
+  name          String
+  email         String      @unique
+  passwordHash  String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  household         Household?          @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  createdInvites    HouseholdInvite[]   @relation("InviteCreator")
+  redeemedInvites   HouseholdInvite[]   @relation("InviteRedeemer")
+  accounts          Account[]
+  categories        Category[]
+  subcategories     Subcategory[]
+  merchants         Merchant[]
+  invoices          CreditCardInvoice[]
+  installmentGroups InstallmentGroup[]
+  recurringRules    RecurringRule[]
+  transactions      Transaction[]
+  relatedSplits     TransactionSplit[]  @relation("SplitRelatedUser")
+  budgets           Budget[]
+
+  @@index([householdId])
+}
+
+// ==================== CONTAS E FATURAS ====================
+
+model Account {
+  id                  String      @id @default(uuid())
+  userId              String
+  name                String      // Ex: "MercadoPago", "Conta Caixa", "Dinheiro"
+  type                AccountType
+  closingDay          Int?        // Dia de fechamento (1-31) - apenas CREDIT_CARD
+  dueDay              Int?        // Dia de vencimento (1-31) - apenas CREDIT_CARD
+  creditLimitCents    Int?        // Limite em centavos - apenas CREDIT_CARD
+  initialBalanceCents Int         @default(0)
+  isArchived          Boolean     @default(false)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices       CreditCardInvoice[]
+  transactions   Transaction[]
+  recurringRules RecurringRule[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model CreditCardInvoice {
+  id             String        @id @default(uuid())
+  userId         String
+  accountId      String
+  referenceYear  Int           // Ex: 2026
+  referenceMonth Int           // 1 a 12
+  closingDate    DateTime      @db.Date
+  dueDate        DateTime      @db.Date
+  status         InvoiceStatus @default(OPEN)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  expenses Transaction[] @relation("InvoiceExpenses")
+  payments Transaction[] @relation("InvoicePayments")
+
+  @@unique([accountId, referenceYear, referenceMonth])
+  @@index([userId, referenceYear, referenceMonth])
+}
+
+// ==================== TAXONOMIA (3 NÍVEIS) ====================
+
+model Category {
+  id         String       @id @default(uuid())
+  userId     String
+  name       String       // Ex: "Alimentação", "Moradia", "Veículo"
+  type       CategoryType
+  color      String       @default("#64748b")
+  icon       String?
+  isArchived Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subcategories  Subcategory[]
+  transactions   Transaction[]
+  recurringRules RecurringRule[]
+  budgets        Budget[]
+
+  @@unique([userId, name, type])
+  @@index([userId])
+}
+
+model Subcategory {
+  id         String   @id @default(uuid())
+  userId     String
+  categoryId String
+  name       String   // Ex: "Mercado", "Marmita", "Lanche"
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category         Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  defaultMerchants Merchant[]
+  transactions     Transaction[]
+  recurringRules   RecurringRule[]
+  budgets          Budget[]
+
+  @@unique([categoryId, name])
+  @@index([userId])
+}
+
+model Merchant {
+  id                   String   @id @default(uuid())
+  userId               String
+  name                 String   // Ex: "Zat", "Bom Paladar", "Fredies", "Panvel"
+  defaultSubcategoryId String?  // Auto-preenche categoria/subcategoria no front
+  isArchived           Boolean  @default(false)
+  createdAt            DateTime @default(now())
+
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultSubcategory Subcategory?    @relation(fields: [defaultSubcategoryId], references: [id], onDelete: SetNull)
+  transactions       Transaction[]
+  recurringRules     RecurringRule[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+// ==================== PARCELAMENTOS E RECORRÊNCIAS ====================
+
+model InstallmentGroup {
+  id                String   @id @default(uuid())
+  userId            String
+  description       String   // Ex: "TV Samsung", "iPhone", "Cortinas"
+  totalAmountCents  Int      // Valor total da compra em centavos
+  totalInstallments Int      // Ex: 18, 21, 6
+  purchaseDate      DateTime @db.Date
+  createdAt         DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model RecurringRule {
+  id                  String          @id @default(uuid())
+  userId              String
+  accountId           String
+  categoryId          String
+  subcategoryId       String?
+  merchantId          String?
+  description         String          // Ex: "Financiamento", "Spotify", "Chat IA"
+  type                TransactionType @default(EXPENSE)
+  costNature          CostNature      @default(FIXED)
+  expectedAmountCents Int
+  isVariableAmount    Boolean         @default(false) // true para Luz e Gás
+  dayOfMonth          Int             // 1 a 31
+  startDate           DateTime        @db.Date
+  endDate             DateTime?       @db.Date
+  cancelReminderDate  DateTime?       @db.Date // Alerta de cancelamento (ex: assinaturas)
+  isActive            Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategory  Subcategory?  @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  merchant     Merchant?     @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+
+  @@index([userId, isActive])
+}
+
+// ==================== TRANSAÇÕES E RATEIOS ====================
+
+model Transaction {
+  id                 String            @id @default(uuid())
+  userId             String
+  accountId          String
+  invoiceId          String?           // Preenchido apenas para compras no cartão
+  paidInvoiceId      String?           // Preenchido apenas quando type = INVOICE_PAYMENT
+  categoryId         String?           // Nulo em TRANSFER e INVOICE_PAYMENT
+  subcategoryId      String?
+  merchantId         String?
+  installmentGroupId String?
+  recurringRuleId    String?
+
+  description        String
+  type               TransactionType
+  costNature         CostNature?       // Obrigatório para EXPENSE (validado via Zod)
+  amountCents        Int               // Sempre positivo; o sinal vem de `type`
+  installmentNumber  Int?              // Ex: 15
+  totalInstallments  Int?              // Ex: 21
+
+  transactionDate    DateTime          @db.Date // Data real da compra/recebimento
+  dueDate            DateTime          @db.Date // Vencimento ou competência
+  paidAt             DateTime?         // Preenchido ao quitar
+  status             TransactionStatus @default(PENDING)
+  notes              String?           // Ex: "Verificar cobrança"
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account          Account            @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  invoice          CreditCardInvoice? @relation("InvoiceExpenses", fields: [invoiceId], references: [id], onDelete: Restrict)
+  paidInvoice      CreditCardInvoice? @relation("InvoicePayments", fields: [paidInvoiceId], references: [id], onDelete: Restrict)
+  category         Category?          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategory      Subcategory?       @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
+  merchant         Merchant?          @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+  installmentGroup InstallmentGroup?  @relation(fields: [installmentGroupId], references: [id], onDelete: SetNull)
+  recurringRule    RecurringRule?     @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
+  splits           TransactionSplit[]
+
+  @@index([userId, dueDate])
+  @@index([userId, transactionDate])
+  @@index([invoiceId])
+  @@index([installmentGroupId])
+  @@index([status])
+}
+
+model TransactionSplit {
+  id                  String              @id @default(uuid())
+  transactionId       String
+  personName          String              // Ex: "Kauterine", "Edson", "Vivian", "Pais"
+  relatedUserId       String?             // Opcional: vincula se o rateio for com outro membro da família
+  amountCents         Int                 // Parte atribuída/reembolsável
+  isReimbursable      Boolean             @default(true)
+  reimbursementStatus ReimbursementStatus @default(PENDING)
+  receivedAt          DateTime?
+  createdAt           DateTime            @default(now())
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  relatedUser User?       @relation("SplitRelatedUser", fields: [relatedUserId], references: [id], onDelete: SetNull)
+
+  @@index([transactionId])
+  @@index([personName, reimbursementStatus])
+}
+
+// ==================== ORÇAMENTO MENSAL ====================
+
+model Budget {
+  id                 String   @id @default(uuid())
+  userId             String
+  categoryId         String
+  subcategoryId      String?  // Nulo = teto para a categoria toda (ex: Alimentação R$ 1.500)
+  referenceYear      Int
+  referenceMonth     Int      // 1 a 12
+  plannedAmountCents Int
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategory Subcategory? @relation(fields: [subcategoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, referenceYear, referenceMonth])
+}
