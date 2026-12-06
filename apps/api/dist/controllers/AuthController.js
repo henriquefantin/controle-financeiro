@@ -1,18 +1,21 @@
 import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
+import { validateInviteForUser } from "../services/HouseholdService.js";
+import { AppError } from "../errors/AppError.js";
+const isProd = env.NODE_ENV === 'production';
 const refreshCookieBaseOptions = {
     path: '/auth',
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
 };
 const refreshCookieSetOptions = {
     ...refreshCookieBaseOptions,
     maxAge: 60 * 60 * 24 * 7, // 7 dias
 };
 export async function register(request, reply) {
-    const { name, email, password } = request.body;
+    const { name, email, password, inviteCode } = request.body;
     const existingUser = await prisma.user.findUnique({
         where: { email },
     });
@@ -22,18 +25,44 @@ export async function register(request, reply) {
         });
     }
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-        data: {
-            name,
-            email,
-            passwordHash,
-        },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            householdId: true,
-        },
+    const user = await prisma.$transaction(async (tx) => {
+        if (!inviteCode) {
+            return tx.user.create({
+                data: { name, email, passwordHash },
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    householdId: true,
+                    householdRole: true,
+                },
+            });
+        }
+        const invite = await validateInviteForUser(tx, inviteCode, email);
+        const createdUser = await tx.user.create({
+            data: {
+                name,
+                email,
+                passwordHash,
+                householdId: invite.householdId,
+                householdRole: 'MEMBER',
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                householdId: true,
+                householdRole: true,
+            },
+        });
+        const claimed = await tx.householdInvite.updateMany({
+            where: { id: invite.id, usedAt: null },
+            data: { usedAt: new Date(), usedById: createdUser.id },
+        });
+        if (claimed.count === 0) {
+            throw new AppError('Este código de convite já foi utilizado.', 400);
+        }
+        return createdUser;
     });
     return reply.status(201).send({ user });
 }
@@ -69,6 +98,7 @@ export async function login(request, reply) {
             name: user.name,
             email: user.email,
             householdId: user.householdId ?? null,
+            householdRole: user.householdRole ?? null,
         },
     });
 }
@@ -98,6 +128,7 @@ export async function refresh(request, reply) {
             name: true,
             email: true,
             householdId: true,
+            householdRole: true,
         },
     });
     if (!user) {
@@ -139,6 +170,7 @@ export async function me(request, reply) {
             name: true,
             email: true,
             householdId: true,
+            householdRole: true,
         },
     });
     if (!user) {

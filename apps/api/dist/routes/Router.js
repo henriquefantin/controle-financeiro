@@ -9,13 +9,14 @@ import { splitRoutes } from './SplitRoutes.js';
 import { recurringRuleRoutes } from './RecurringRuleRoutes.js';
 import { budgetRoutes } from './BudgetRoutes.js';
 import { dashboardRoutes } from './DashboardRoutes.js';
+import { householdRoutes } from './HouseholdRoutes.js';
 export async function router(app) {
     app.get('/health', async () => {
         return { status: 'ok' };
     });
     app.register(authRoutes, { prefix: '/auth' });
     app.register(accountRoutes, { prefix: '/accounts' });
-    app.register(categoryRoutes, { prefix: '/caregories' });
+    app.register(categoryRoutes, { prefix: '/categories' });
     app.register(merchantRoutes, { prefix: '/merchants' });
     app.register(transactionRoutes, { prefix: '/transactions' });
     app.register(installmentGroupRoutes, { prefix: '/installment-groups' });
@@ -24,5 +25,6 @@ export async function router(app) {
     app.register(recurringRuleRoutes, { prefix: '/recurring-rules' });
     app.register(budgetRoutes, { prefix: '/budgets' });
     app.register(dashboardRoutes, { prefix: '/dashboard' });
+    app.register(householdRoutes, { prefix: '/household' });
 }
 //# sourceMappingURL=Router.js.map

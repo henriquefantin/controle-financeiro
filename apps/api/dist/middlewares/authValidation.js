@@ -4,6 +4,7 @@ const userResponseSchema = z.object({
     name: z.string(),
     email: z.string(),
     householdId: z.string().nullable(),
+    householdRole: z.enum(['OWNER', 'MEMBER']).nullable()
 });
 const errorResponseSchema = z.object({
     message: z.string(),
@@ -13,6 +14,7 @@ export const registerBodySchema = z.object({
     name: z.string().trim().min(2, 'Nome deve ter pelo menos 2 caracteres'),
     email: z.string().trim().toLowerCase().email('E-mail inválido'),
     password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
+    inviteCode: z.string().trim().toUpperCase().min(4).max(32).optional()
 });
 export const loginBodySchema = z.object({
     email: z.string().trim().toLowerCase().email('E-mail inválido'),
@@ -25,6 +27,9 @@ export const registerSchema = {
     body: registerBodySchema,
     response: {
         201: z.object({ user: userResponseSchema }),
+        400: errorResponseSchema,
+        403: errorResponseSchema,
+        404: errorResponseSchema,
         409: errorResponseSchema,
     },
 };

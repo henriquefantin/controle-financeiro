@@ -32,13 +32,13 @@ function createEmptyBucket() {
         transactionsCount: 0,
     };
 }
-function roundPercent(actualCents, plannedCents) {
+export function roundPercent(actualCents, plannedCents) {
     if (plannedCents <= 0) {
         return 0;
     }
     return Math.round((actualCents / plannedCents) * 10000) / 100;
 }
-function resolveBudgetStatus(usagePercent) {
+export function resolveBudgetStatus(usagePercent) {
     if (usagePercent > 100) {
         return 'EXCEEDED';
     }

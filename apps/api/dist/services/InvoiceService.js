@@ -204,7 +204,7 @@ const invoiceDetailSelect = {
         orderBy: [{ transactionDate: 'asc' }, { createdAt: 'asc' }],
     },
 };
-function computeInvoiceSummary(source) {
+export function computeInvoiceSummary(source) {
     const activeExpenses = source.expenses.filter((expense) => expense.status !== 'CANCELLED');
     const settledPayments = source.payments.filter((payment) => payment.status === 'PAID');
     let grossTotalCents = 0;

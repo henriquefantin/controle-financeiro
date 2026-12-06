@@ -2,4 +2,7 @@ node_modules
 # Keep environment variables out of version control
 .env
 
+/src/generated/
 /src/generated/prisma
+/prisma/seed-2026.ts
+/prisma/Controle Financeiro.xlsx

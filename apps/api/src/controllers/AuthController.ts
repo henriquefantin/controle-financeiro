@@ -6,11 +6,13 @@ import type { LoginBody, RegisterBody } from '../middlewares/authValidation.js';
 import { validateInviteForUser } from "../services/HouseholdService.js";
 import { AppError } from "../errors/AppError.js";
 
+const isProd = env.NODE_ENV === 'production';
+
 const refreshCookieBaseOptions = {
     path: '/auth',
     httpOnly: true,
-    sameSite: 'lax' as const,
-    secure: env.NODE_ENV === 'production',
+    sameSite: isProd ? ('none' as const) : ('lax' as const),
+    secure: isProd,
 };
 
 const refreshCookieSetOptions = {

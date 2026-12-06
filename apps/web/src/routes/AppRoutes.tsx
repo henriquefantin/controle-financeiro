@@ -1,13 +1,6 @@
-import { Construction, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
@@ -57,30 +50,6 @@ function PublicRoute() {
     }
 
     return <Outlet />;
-}
-
-function ModulePlaceholder({
-    title,
-    description,
-}: {
-    title: string;
-    description: string;
-}) {
-    return (
-        <Card className="mx-auto mt-8 max-w-lg">
-            <CardHeader>
-                <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                    <Construction className="h-5 w-5 text-muted-foreground" />
-                </div>
-                <CardTitle>{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-                Este módulo será implementado nas próximas etapas do front-end, já
-                integrado à API Fastify.
-            </CardContent>
-        </Card>
-    );
 }
 
 export function AppRoutes() {

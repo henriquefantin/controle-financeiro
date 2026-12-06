@@ -24,13 +24,13 @@ function roundPercent(numerator, denominator) {
     }
     return Math.round((numerator / denominator) * 10000) / 100;
 }
-function computeDiffPercent(current, previous) {
+export function computeDiffPercent(current, previous) {
     if (previous <= 0) {
         return null;
     }
     return Math.round(((current - previous) / previous) * 10000) / 100;
 }
-function computeSplitBreakdown(amountCents, splits) {
+export function computeSplitBreakdown(amountCents, splits) {
     let rawReimbursable = 0;
     let rawReceived = 0;
     for (const split of splits) {
@@ -56,7 +56,7 @@ function computeSplitBreakdown(amountCents, splits) {
  * Replica a regra de alocação de fatura para projetar em qual mês de vencimento
  * (referenceYear/referenceMonth) uma recorrência no cartão de crédito vai impactar o caixa.
  */
-function resolveProjectedInvoiceReferenceMonth(occurrenceDate, closingDay, dueDay) {
+export function resolveProjectedInvoiceReferenceMonth(occurrenceDate, closingDay, dueDay) {
     const occYear = occurrenceDate.getUTCFullYear();
     const occMonth = occurrenceDate.getUTCMonth() + 1;
     const occDay = occurrenceDate.getUTCDate();

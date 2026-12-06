@@ -11,6 +11,7 @@ import { router } from './routes/Router.js';
 export function buildApp() {
     const app = fastify({
         logger: env.NODE_ENV === 'development',
+        trustProxy: true,
     });
     // Conecta o Zod como validador de entrada e serializador de saída
     app.setValidatorCompiler(validatorCompiler);
@@ -19,6 +20,7 @@ export function buildApp() {
     app.register(fastifyCors, {
         origin: env.FRONTEND_URL,
         credentials: true,
+        methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     });
     app.register(fastifyCookie);
     app.register(fastifyJwt, {
