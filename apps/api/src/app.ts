@@ -26,6 +26,7 @@ export function buildApp() {
     app.register(fastifyCors, {
         origin: env.FRONTEND_URL,
         credentials: true,
+        methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     });
 
     app.register(fastifyCookie);

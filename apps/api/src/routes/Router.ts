@@ -19,7 +19,7 @@ export async function router(app: FastifyInstance) {
 
     app.register(authRoutes, { prefix: '/auth' });
     app.register(accountRoutes, { prefix: '/accounts' });
-    app.register(categoryRoutes, { prefix: '/caregories' });
+    app.register(categoryRoutes, { prefix: '/categories' });
     app.register(merchantRoutes, { prefix: '/merchants' });
     app.register(transactionRoutes, { prefix: '/transactions' });
     app.register(installmentGroupRoutes, { prefix: '/installment-groups' });
