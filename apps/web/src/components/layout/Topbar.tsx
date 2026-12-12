@@ -43,9 +43,9 @@ export function Topbar() {
     const pageTitle = currentNav?.label ?? 'Controle Financeiro';
 
     return (
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 lg:px-6">
+        <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:gap-3 sm:px-4 lg:px-6">
             {/* Esquerda: menu mobile + título */}
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                 <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                     <SheetTrigger
                         render={
@@ -53,7 +53,7 @@ export function Topbar() {
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="lg:hidden"
+                                className="shrink-0 lg:hidden"
                                 aria-label="Abrir menu de navegação"
                             />
                         }
@@ -66,13 +66,13 @@ export function Topbar() {
                     </SheetContent>
                 </Sheet>
 
-                <h1 className="text-base font-semibold tracking-tight sm:text-lg">
+                <h1 className="truncate text-sm font-semibold tracking-tight sm:text-lg">
                     {pageTitle}
                 </h1>
             </div>
 
             {/* Direita: seletor de mês + menu do usuário */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
                 <MonthSelector />
 
                 <DropdownMenu>
@@ -81,7 +81,7 @@ export function Topbar() {
                             <Button
                                 type="button"
                                 variant="ghost"
-                                className="h-9 gap-2 rounded-full px-2"
+                                className="h-9 shrink-0 gap-2 rounded-full px-1 sm:px-2"
                                 aria-label="Opções da conta"
                             />
                         }

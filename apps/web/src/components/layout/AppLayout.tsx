@@ -4,11 +4,11 @@ import { Topbar } from './Topbar';
 
 export function AppLayout() {
     return (
-        <div className="min-h-screen bg-muted/30">
+        <div className="min-h-screen overflow-x-clip bg-muted/30">
             <Sidebar />
-            <div className="flex min-h-screen flex-col lg:pl-64">
+            <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
                 <Topbar />
-                <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-6">
+                <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 lg:p-6">
                     <Outlet />
                 </main>
             </div>
