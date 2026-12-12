@@ -3,7 +3,8 @@ dist/
 .agents/
 .claude/
 skills/
-.skills/
+.windsurf/
+skills/
 
 # Keep environment variables out of version control
 .env

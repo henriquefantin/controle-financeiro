@@ -1,292 +1,251 @@
 # Controle Financeiro Pessoal & Familiar
 
-Sistema full-stack de gestão financeira pessoal com espaço familiar opcional, projetado para substituir planilhas complexas por uma aplicação escalável com suporte a múltiplas contas, motor de parcelamentos, controle de faturas de cartão de crédito, rateio/reembolso de terceiros e projeção de fluxo de caixa.
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-000000?style=for-the-badge&logo=fastify&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma_7-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
+
+Sistema full-stack (PWA) de gestão financeira pessoal com espaço familiar opcional, projetado para substituir planilhas complexas por uma aplicação escalável com suporte a múltiplas contas, motor atômico de parcelamentos, controle de faturas de cartão de crédito, rateio/reembolso de terceiros, orçamentos mensais e projeção de fluxo de caixa.
+
+🔗 **Aplicação Online (Vercel):** https://controle-financeiro-seven-fawn-82.vercel.app  
+📄 **Documentação Interativa da API (Swagger / OpenAPI):** https://controle-financeiro-di05.onrender.com/docs
+
+> **Acesso rápido para avaliação (Conta Demo)**  
+> **E-mail:** `demo@controlefinanceiro.app` · **Senha:** `Demo@2026`
+> *Nota sobre hospedagem:* a API roda no plano gratuito do Render e entra em hibernação após 15 minutos de inatividade. A primeira requisição pode levar de 30 a 50 segundos para acordar o servidor.
+
+
+## Preview da Aplicação
+
+| Dashboard & Projeção | Lançamentos & Parcelamento |
+| :---: | :---: |
+| ![Dashboard](docs/images/dashboard.png) | ![Lançamentos](docs/images/transactions.png) |
+
+| Faturas (Bruto × Líquido) | Versão Mobile (PWA) |
+| :---: | :---: |
+| ![Faturas](docs/images/invoices.png) | <img src="docs/images/mobile.png" width="240" /> |
+
 
 ## Sobre o Projeto
 
-Este projeto nasceu de uma necessidade real: migrar uma planilha anual de controle financeiro — que já lidava com parcelamentos longos, múltiplos cartões, contas divididas e compras feitas para terceiros — para uma aplicação web moderna, segura e à prova de inconsistências.
+Este projeto nasceu de uma necessidade real: migrar uma planilha anual de controle financeiro — que já lidava com parcelamentos longos, múltiplos cartões, contas divididas e compras feitas para terceiros — para uma aplicação web moderna, instalável no celular, segura e à prova de inconsistências.
 
-Mais do que um CRUD de receitas e despesas, a arquitetura foi desenhada com rigor de engenharia para resolver problemas clássicos de sistemas financeiros, como **precisão monetária**, **prevenção de dupla contagem em faturas**, **atomicidade em parcelamentos**, **separação entre valor bruto de fatura e custo líquido real** e **expansibilidade do uso individual para o familiar sob demanda**.
+Mais do que um CRUD de receitas e despesas, a arquitetura foi desenhada com rigor de engenharia para resolver problemas clássicos de sistemas financeiros, como **precisão monetária**, **prevenção de dupla contagem em faturas e sub-tetos de orçamento**, **atomicidade em parcelamentos**, **separação entre valor bruto de fatura e custo líquido real** e **expansibilidade do uso individual para o familiar sob demanda**.
 
 ## Principais Funcionalidades
 
-* **Uso Individual com Espaço Familiar Opcional (`Household` & `HouseholdInvite`):** Todo usuário começa com controle totalmente independente das próprias contas, categorias, lançamentos e orçamentos. Opcionalmente, pode criar um espaço familiar e convidar outros membros via código/link temporário (no cadastro ou já tendo conta ativa), liberando a visualização dos demais membros e preparando o terreno para o futuro **Dashboard Familiar Consolidado**.
-
-* **Rateio e Reembolso de Terceiros (`Splits`):** Distinção clara entre o total a pagar na fatura do banco, valores reembolsáveis por terceiros (parentes/cônjuge) e o gasto líquido efetivo.
-
-* **Classificação por Natureza de Custo:** Organização das despesas em **Fixas** (financiamento, condomínio, seguros), **Variáveis** (mercado, gasolina, farmácia), **Assinaturas** (streamings, academia, IA) e **Sazonais** (IPTU, IPVA, licenciamento).
-
-* **Taxonomia em 3 Níveis:** Separação padronizada em **Categoria → Subcategoria → Estabelecimento** (ex.: *Alimentação → Marmita → Bom Paladar*), eliminando duplicidades de digitação e permitindo preenchimento automático da categoria a partir do estabelecimento.
-
-* **Motor de Parcelamentos (`X/Y`):** Lançamento único que gera automaticamente todas as parcelas futuras de forma atômica, alocando cada uma na fatura correspondente.
-
-* **Gestão Inteligente de Cartões e Faturas:** Cálculo automático da fatura de destino com base no dia de fechamento (`closingDay`) de cada cartão.
-
-* **Recorrências com Alerta de Cancelamento:** Geração idempotente de despesas fixas e assinaturas mensais, incluindo lembretes programados para cancelamento de serviços temporários.
-
-* **Orçamento Mensal (Previsto × Realizado):** Acompanhamento de tetos mensais por categoria ou subcategoria (ex.: orçamento consolidado de Alimentação somando Mercado, Marmita e Lanche).
-
-* **Projeção de Fluxo de Caixa:** Previsão dos próximos 6 meses combinando parcelas já assumidas e despesas recorrentes ativas.
+* **Dashboard Analítico & Projeção de 6 Meses:** KPIs mensais consolidados (receitas, gasto bruto, abatimento por reembolsos, gasto líquido e saldo), gráfico de categorias expansível por subcategoria e projeção dos próximos 6 meses combinando parcelas assumidas, recorrências ativas e alívio automático de parcelas que encerram (com alternância de despesas variáveis estimadas).
+* **Motor de Parcelamentos (`X/Y`):** Lançamento único que gera automaticamente todas as parcelas futuras de forma atômica, alocando cada uma na fatura correspondente com distribuição determinística de centavos.
+* **Gestão Inteligente de Cartões e Faturas:** Cálculo automático da fatura de destino com base no dia de fechamento (`closingDay`) de cada cartão, diferenciando **Fatura Bruta**, **Reembolsos de Terceiros** e **Custo Líquido Real**.
+* **Rateio e Reembolso de Terceiros (`Splits`):** Controle individual de valores pagos para terceiros (parentes/cônjuge), com baixa de recebimento e abatimento automático do gasto líquido efetivo.
+* **Taxonomia em 3 Níveis com Auto-Sugestão:** Padronização em **Categoria → Subcategoria → Estabelecimento** (ex.: *Alimentação → Marmita → Bom Paladar*), preenchendo automaticamente categoria e subcategoria ao selecionar o estabelecimento.
+* **Classificação por Natureza de Custo:** Organização das despesas em **Fixas**, **Variáveis**, **Assinaturas** e **Sazonais**.
+* **Recorrências com Alerta de Cancelamento:** Geração idempotente de despesas fixas e assinaturas mensais, incluindo alertas programados para cancelamento de serviços temporários ou promocionais.
+* **Orçamento Mensal (Previsto × Realizado):** Tetos mensais por categoria ou subcategoria com prevenção de dupla contagem em sub-tetos e cópia idempotente de orçamentos entre meses.
+* **Uso Individual com Espaço Familiar Opcional (`Household` & `HouseholdInvite`):** Todo usuário começa com controle totalmente independente das próprias contas, categorias, lançamentos e orçamentos. Opcionalmente, pode criar um espaço familiar, gerar códigos de convite temporários (`FAM-XXXX`) com expiração e gerenciar membros/titularidade sem migração de dados.
+* **PWA Instalável:** Configurado com `manifest.json` e ícones dedicados (`apple-touch-icon.png`) para instalação na tela inicial no iOS e Android em modo *standalone*.
 
 ## Arquitetura e Stack Tecnológica
 
-A escolha da stack priorizou **integridade transacional (ACID)**, **tipagem ponta a ponta** e **alta performance em consultas analíticas** para dashboards.
+A escolha da stack priorizou **integridade transacional (ACID)**, **tipagem ponta a ponta**, **documentação automática de contratos** e **alta performance em consultas analíticas**.
 
-| Camada | Tecnologias | Justificativa Arquitetural | 
-| ----- | ----- | ----- | 
-| **Front-end** | React, Vite, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, Zod, Recharts | SPA rápida, cache inteligente de requisições, validação rigorosa de formulários e visualizações interativas. | 
-| **Back-end** | Node.js, TypeScript, **Fastify + Zod** (`fastify-type-provider-zod`), Prisma ORM, JWT (Access + Refresh Token) | API REST modular de alta performance com validação nativa de schemas nas rotas, tipagem automática, suporte a documentação OpenAPI/Swagger e autenticação segura via cookies `httpOnly`. | 
-| **Banco de Dados** | PostgreSQL (Neon / Supabase) | Banco relacional com garantia ACID (essencial para criação atômica de parcelas) e agregações SQL nativas (`SUM`, `GROUP BY`). | 
-| **Deploy / Infra** | Vercel (Front-end) + Render/Railway (Back-end) | Front-end em edge network com deploy contínuo; back-end em ambiente persistente compatível com rotinas agendadas (cron jobs). | 
+| Camada | Tecnologias | Justificativa Arquitetural |
+| :--- | :--- | :--- |
+| **Front-end** | React, Vite, TypeScript, Tailwind CSS, shadcn/ui (Base UI), TanStack Query, React Router, Axios, React Hook Form, Zod, Recharts, Sonner | SPA responsiva (PWA) com cache inteligente, interceptor de renovação silenciosa de JWT, validação tipada de formulários e visualizações interativas. |
+| **Back-end** | Node.js, TypeScript, **Fastify + Zod** (`fastify-type-provider-zod`), OpenAPI/Swagger, **Prisma ORM v7** (`@prisma/adapter-pg`), JWT (`@fastify/jwt`), bcryptjs | API REST de alta performance com validação nativa de schemas nas rotas, geração automática do Swagger em `/docs`, autenticação via Access Token + Refresh Token em cookie `httpOnly` e validação de ambiente no boot. |
+| **Testes** | Vitest | Suíte automatizada de testes unitários isolada do banco de dados, validando regras financeiras críticas em milissegundos. |
+| **Banco de Dados** | PostgreSQL (**Neon**) | Banco relacional com garantia ACID (essencial para criação atômica de parcelas e resgate seguro de convites) e agregações SQL eficientes. |
+| **Deploy / Infra** | **Vercel** (Front-end) + **Render** (Back-end) | Deploy contínuo via GitHub, rewrite de rotas SPA (`vercel.json`), proxy reverso (`trustProxy: true`), health check em `/health` e cookies cross-site seguros (`sameSite: 'none'; secure: true`). |
 
 ## Regras de Negócio & Decisões de Engenharia
 
 Para garantir integridade contábil e evitar bugs comuns em aplicações financeiras, o sistema adota **7 Regras de Ouro**:
 
 1. **Precisão Monetária (Centavos em Inteiro):** Nenhum valor financeiro usa `FLOAT`. Todos os valores são armazenados em centavos (`Int`, ex.: `13575` para `R$ 135,75`) e formatados apenas na interface. Em parcelamentos com resto na divisão (`total % n`), o centavo excedente é alocado de forma determinística na primeira parcela.
-
-2. **Prevenção de Dupla Contagem no Cartão:** Compras no crédito são contabilizadas como `EXPENSE` (regime de competência). O pagamento da fatura ao banco é registrado como `INVOICE_PAYMENT`, debitando a conta corrente sem jamais ser somado novamente aos gráficos de despesas por categoria.
-
+2. **Prevenção de Dupla Contagem no Cartão:** Compras no crédito são contabilizadas como `EXPENSE`. O pagamento da fatura ao banco é registrado como `INVOICE_PAYMENT`, debitando a conta corrente sem jamais ser somado novamente aos gráficos de despesas por categoria.
 3. **Alocação por Data de Corte (`closingDay`):** Compras realizadas após o dia de fechamento do cartão são vinculadas automaticamente à fatura do ciclo seguinte, garantindo conciliação exata com o aplicativo do banco.
-
 4. **Atomicidade e Idempotência:**
-
-   * A criação de um parcelamento (`InstallmentGroup` + `N` transações + `Splits` + faturas futuras) ocorre dentro de uma única transação do banco (`prisma.$transaction`).
-
-   * A geração de contas recorrentes mensais é idempotente, impedindo duplicatas caso seja acionada mais de uma vez no mesmo mês.
-
+   * A criação de parcelamentos (`InstallmentGroup` + `N` transações + `Splits` + faturas futuras) e o resgate de convites familiares ocorrem dentro de transações atômicas (`prisma.$transaction`).
+   * A geração de contas recorrentes mensais e a cópia de orçamentos entre meses são idempotentes, impedindo duplicidades em execuções repetidas.
 5. **Visão Dupla (Fluxo de Caixa × Custo Efetivo):**
-
    * *Fatura Bruta:* soma integral dos lançamentos da fatura (o que sai do caixa para o banco).
-
    * *Custo Líquido Real:* valor do lançamento descontado de eventuais `TransactionSplit` reembolsáveis por terceiros, refletindo o hábito de consumo real nos dashboards e orçamentos.
-
-6. **Preservação Histórica (Soft Delete / Edição Não Destrutiva):** Contas, categorias e estabelecimentos utilizam arquivamento (`isArchived`) em vez de exclusão física. Reajustes em contas recorrentes ou parcelas afetam apenas lançamentos futuros (`PENDING`), mantendo meses anteriores intactos.
-
-7. **Isolamento Individual com Compartilhamento Familiar Opcional (`User`-first):** Todos os registros financeiros pertencem ao `User`, tornando o `Household` totalmente opcional (`householdId` anulável). Isso permite que qualquer pessoa utilize o app sozinha e possa ingressar ou sair de um espaço familiar futuramente sem migração de dados. Dentro de um `Household`, a visualização de outros membros (`?scope=<memberId>`) é **somente leitura**, mantendo criação, edição e quitação restritas ao titular do registro.
+6. **Preservação Histórica (Arquivamento Não Destrutivo):** Contas, categorias, subcategorias e estabelecimentos utilizam arquivamento (`isArchived`) em vez de exclusão física. Reajustes em contas recorrentes ou parcelas afetam apenas lançamentos futuros (`PENDING`), mantendo meses anteriores intactos.
+7. **Isolamento Individual com Compartilhamento Familiar Opcional (`User`-first):** Todos os registros financeiros pertencem ao `User`, tornando o `Household` totalmente opcional (`householdId` anulável). Qualquer usuário pode utilizar o app sozinho e ingressar ou sair de um espaço familiar futuramente sem perda ou migração de dados — preparando a base para visualização de membros e consolidação familiar.
 
 ## Modelagem de Dados (DER)
 
-```
-erDiagram
-    HOUSEHOLD |o--o{ USER : "agrupa opcionalmente"
-    HOUSEHOLD ||--o{ HOUSEHOLD_INVITE : "gera convites"
-
-    USER ||--o{ ACCOUNT : "possui"
-    USER ||--o{ CATEGORY : "configura"
-    USER ||--o{ MERCHANT : "cadastra"
-    USER ||--o{ BUDGET : "define"
-    USER ||--o{ INSTALLMENT_GROUP : "gera"
-    USER ||--o{ RECURRING_RULE : "agenda"
-    USER ||--o{ TRANSACTION : "registra"
-
-    CATEGORY ||--o{ SUBCATEGORY : "subdivide-se em"
-    ACCOUNT ||--o{ CREDIT_CARD_INVOICE : "fecha em"
-    ACCOUNT ||--o{ TRANSACTION : "movimenta"
-    CREDIT_CARD_INVOICE ||--o{ TRANSACTION : "agrupa"
-
-    CATEGORY ||--o{ TRANSACTION : "classifica"
-    SUBCATEGORY ||--o{ TRANSACTION : "detalha"
-    MERCHANT ||--o{ TRANSACTION : "origem ou destino"
-    INSTALLMENT_GROUP ||--o{ TRANSACTION : "origina parcelas"
-    RECURRING_RULE ||--o{ TRANSACTION : "gera recorrencias"
-
-    TRANSACTION ||--o{ TRANSACTION_SPLIT : "possui rateio ou reembolso"
-
-```
+<p align="center">
+  <img src="docs/images/modelagem.png" alt="Modelagem de Dados (DER)" width="750" />
+</p>
 
 ## Fluxograma de Lançamentos
 
-```
-flowchart TD
-    A[Usuário preenche novo lançamento] --> B{Tipo de Lançamento?}
-
-    B -->|Receita / Salário| C[Grava TRANSACTION tipo INCOME]
-    C --> D[Atualiza Saldo da Conta Bancária]
-
-    B -->|Pagamento de Fatura| E[Grava TRANSACTION tipo INVOICE_PAYMENT]
-    E --> F[Debita Conta Bancária e marca Fatura como PAID]
-    F --> G[Ignorado nos gráficos de Despesa para evitar dupla contagem]
-
-    B -->|Despesa| H{Forma de Pagamento?}
-    H -->|Débito / Pix / Dinheiro| I[Define dueDate = transactionDate ou vencimento]
-    H -->|Cartão de Crédito| J[Calcula Fatura pelo closingDay do cartão]
-
-    I --> K{É parcelado?}
-    J --> K
-
-    K -->|Não| L[Cria 1 TRANSACTION]
-    K -->|Sim - N parcelas| M[Cria INSTALLMENT_GROUP + N TRANSACTIONS em transação atômica]
-
-    L --> N{Envolve Rateio ou Terceiro?}
-    M --> N
-
-    N -->|Sim| O[Cria TRANSACTION_SPLIT vinculado às parcelas/transação]
-    N -->|Não| P[100% atribuído ao titular]
-
-    O --> Q[Recalcula Dashboard: Fatura Bruta vs. Custo Líquido + Orçamento]
-    P --> Q
-
-```
+<p align="center">
+  <img src="docs/images/fluxograma.png" alt="Fluxograma de lançamentos" width="750" />
+</p>
 
 ## Estrutura do Repositório
 
-O projeto segue uma organização em **monorepo**, separando claramente as responsabilidades de interface, API e documentação técnica:
+O projeto segue uma organização em **monorepo**, separando claramente interface, API e suíte de testes:
 
-```
 controle-financeiro/
-├── apps/
-│   ├── web/                  # Front-end (React + Vite + TypeScript + Tailwind)
-│   │   └── src/
-│   │       ├── components/   # Componentes de UI reutilizáveis (botões, modais, gráficos)
-│   │       ├── features/     # Módulos por domínio (transactions, invoices, budgets, households, auth)
-│   │       ├── hooks/        # Hooks customizados e integração com TanStack Query
-│   │       └── lib/          # Formatadores (centavos -> BRL), datas e cliente HTTP
-│   └── api/                  # Back-end (Node.js + TypeScript + Fastify + Zod + Prisma)
-│       ├── prisma/           # schema.prisma, migrations e seed.ts
-│       └── src/
-│           ├── modules/      # Rotas (plugins Fastify), schemas Zod, services e repositories por domínio
-│           ├── shared/       # Hooks de auth/permissão, tratamento global de erros e utilitários
-│           └── jobs/         # Rotinas agendadas (geração de recorrentes e alertas)
-└── docs/                     # Diagramas arquiteturais e documentação de requisitos
-
-```
+└── apps/
+    ├── web/                         # Front-end (React + Vite + TypeScript + Tailwind + shadcn/ui)
+    │   ├── public/                  # manifest.json, apple-touch-icon.png e ícones PWA
+    │   ├── vercel.json              # Regra de rewrite para rotas SPA (React Router)
+    │   └── src/
+    │       ├── components/          # ui/ (shadcn/ui Base UI) e layout/ (AppLayout, Sidebar, Topbar)
+    │       ├── contexts/            # AuthContext e PeriodContext
+    │       ├── hooks/               # Hooks customizados integrados ao TanStack Query
+    │       ├── lib/                 # Cliente Axios com refresh automático, formatadores (centavos/datas)
+    │       ├── pages/               # Telas por módulo (auth, dashboard, transactions, invoices, budgets, recurring, splits, settings)
+    │       ├── routes/              # AppRoutes (PrivateRoute / PublicRoute)
+    │       ├── services/            # Funções tipadas de comunicação com a API
+    │       └── types/               # Interfaces TypeScript espelhando os contratos OpenAPI
+    └── api/                         # Back-end (Node.js + TypeScript + Fastify + Zod + Prisma 7)
+        ├── prisma/                  # schema.prisma, migrations/ e seed.ts
+        ├── tests/                   # Suíte automatizada de testes unitários com Vitest
+        └── src/
+            ├── config/              # Validação de ambiente (env.ts) e instância Prisma (prisma.ts)
+            ├── controllers/         # Controladores HTTP por domínio
+            ├── errors/              # Classe de erro de domínio (AppError)
+            ├── middlewares/         # authGuard, errorHandler e schemas Zod de validação/Swagger
+            ├── routes/              # Router central e plugins de rotas por módulo
+            ├── services/            # Regras de negócio financeiras (parcelamento, faturas, dashboard, família)
+            └── types/               # Extensões de tipagem (@fastify/jwt)
 
 ## Principais Endpoints da API
 
-> **Escopo de Visualização (`?scope=`):** Os endpoints de consulta (`transactions`, `invoices`, `budgets`, `dashboard`) utilizam `?scope=me` por padrão. Usuários vinculados a um `Household` podem enviar `?scope=<memberId>` para visualizar (em modo somente leitura) os dados de outro membro — e, no futuro, `?scope=household` para a visão consolidada da família.
+A especificação completa (schemas de entrada, filtros, respostas e testes interativos) está disponível em **`/docs`** (Swagger UI) e **`/docs/json`** (OpenAPI).
 
-| Módulo | Método | Rota | Descrição | 
-| ----- | ----- | ----- | ----- | 
-| **Auth** | `POST` | `/auth/register` | Cria conta individual (`householdId = null`) ou já vinculada via `inviteCode` opcional | 
-| **Auth** | `POST` | `/auth/login` | Autentica e retorna Access Token + Refresh Token (`httpOnly`) | 
-| **Família** | `POST` | `/households` | Cria um espaço familiar opcional vinculando o usuário atual como `OWNER` | 
-| **Família** | `POST` | `/households/invites` | Gera convite temporário (`code` + expiração) para outro membro ingressar | 
-| **Família** | `POST` | `/households/invites/:code/accept` | Vincula uma conta individual já existente ao espaço familiar do convite | 
-| **Família** | `GET` | `/households/members` | Lista membros do espaço familiar para alternância de visualização | 
-| **Cadastros** | `GET / POST` | `/accounts`, `/categories`, `/merchants` | Gerenciamento individual de contas, taxonomia e estabelecimentos | 
-| **Lançamentos** | `GET / POST` | `/transactions` | Listagem filtrada (`scope`, mês, categoria, status) e criação única ou parcelada | 
-| **Lançamentos** | `PATCH` | `/transactions/:id/pay` | Quita uma transação pendente definindo `paidAt` | 
-| **Rateios** | `PATCH` | `/splits/:id/receive` | Marca reembolso de terceiro como recebido | 
-| **Faturas** | `GET` | `/accounts/:id/invoices` | Retorna fatura detalhada (Bruto, Reembolsos e Líquido) | 
-| **Faturas** | `POST` | `/invoices/:id/pay` | Registra `INVOICE_PAYMENT` e quita a fatura | 
-| **Recorrências** | `POST` | `/recurring-rules/generate` | Gera contas fixas/assinaturas do mês de forma idempotente | 
-| **Orçamentos** | `GET / PUT` | `/budgets` | Consulta e define tetos mensais (Previsto × Realizado) | 
-| **Dashboard** | `GET` | `/dashboard/summary` | KPIs mensais consolidados e breakdown por categoria | 
-| **Dashboard** | `GET` | `/dashboard/forecast` | Projeção de compromissos financeiros para os próximos 6 meses | 
+| Módulo | Método | Rota | Descrição |
+| :--- | :--- | :--- | :--- |
+| **Sistema** | `GET` | `/health` | Health check da API para monitoramento em produção |
+| **Auth** | `POST` | `/auth/register` | Cria conta individual ou já vinculada via `inviteCode` opcional |
+| **Auth** | `POST` | `/auth/login` | Autentica e retorna Access Token + Refresh Token (`httpOnly`) |
+| **Auth** | `POST` | `/auth/refresh` | Rotaciona e renova o Access Token via cookie `refreshToken` |
+| **Auth** | `POST` | `/auth/logout` | Encerra a sessão removendo o cookie `httpOnly` |
+| **Auth** | `GET` | `/auth/me` | Retorna o perfil do usuário autenticado |
+| **Família** | `GET / POST` | `/household` | Consulta ou cria espaço familiar vinculando o criador como `OWNER` |
+| **Família** | `GET / POST` | `/household/invites` | Lista ou gera convites temporários (`FAM-XXXX`) com expiração |
+| **Família** | `POST` | `/household/join` | Vincula uma conta existente ao espaço familiar usando código de convite |
+| **Família** | `GET / POST / PATCH` | `/household/members`, `/leave`, `/transfer-ownership` | Gestão de membros, saída segura e transferência de titularidade |
+| **Cadastros** | `GET / POST / PUT / PATCH` | `/accounts`, `/categories`, `/merchants` | Gerenciamento e arquivamento de contas, taxonomia em 3 níveis e estabelecimentos |
+| **Lançamentos** | `GET / POST / PATCH` | `/transactions`, `/transactions/:id/pay` | Listagem filtrada, criação única/parcelada e quitação de lançamentos |
+| **Faturas** | `GET / POST` | `/invoices`, `/invoices/:id/pay` | Detalhamento (Bruto, Reembolsos e Líquido) e pagamento via `INVOICE_PAYMENT` |
+| **Rateios** | `GET / PATCH` | `/splits`, `/splits/:id/receive` | Acompanhamento e baixa de reembolsos de terceiros |
+| **Recorrências** | `GET / POST` | `/recurring-rules`, `/alerts`, `/generate` | Cadastro de contas fixas/assinaturas, alertas de cancelamento e geração idempotente |
+| **Orçamentos** | `GET / PUT / POST` | `/budgets` | Gestão de tetos mensais (Previsto × Realizado) e cópia entre meses |
+| **Dashboard** | `GET` | `/dashboard/summary` | KPIs mensais, breakdown por categoria/subcategoria e alertas |
+| **Dashboard** | `GET` | `/dashboard/forecast` | Projeção de compromissos e alívio de parcelas para os próximos 6 meses |
+
+## Testes Automatizados
+
+As regras financeiras críticas do back-end são validadas de forma automatizada com **Vitest**, com o Prisma isolado por mocks em memória (sem depender de conexão externa ao banco):
+
+* Divisão determinística de centavos e geração de datas em parcelamentos;
+* Cálculo de resumo de faturas (Bruto × Reembolsos × Líquido) e corte por `closingDay`;
+* Cálculo de percentuais, status e anti-dupla contagem de orçamentos;
+* Projeção financeira de 6 meses e desalocação de parcelas encerradas;
+* Regras de integridade do módulo familiar (convites, expiração, concorrência e transferência de titularidade).
+
+cd apps/api
+npm test
 
 ## Como Executar Localmente
 
 ### Pré-requisitos
 
-* **Node.js** `>= 20.x`
-
-* **PostgreSQL** `>= 15.x` (local, Docker ou instância gratuita no Neon/Supabase)
-
-* Gerenciador de pacotes (`npm` ou `pnpm`)
+* **Node.js** `>= 20.x` (recomendado v22 LTS)
+* **PostgreSQL** `>= 15.x` (local, Docker ou instância gratuita no Neon)
+* **npm**
 
 ### 1. Clone o repositório
 
-```
-git clone https://github.com/seu-usuario/controle-financeiro.git
+git clone [https://github.com/henriquefantin/controle-financeiro.git](https://github.com/henriquefantin/controle-financeiro.git)
 cd controle-financeiro
-
-```
 
 ### 2. Configure o Back-end (`apps/api`)
 
-```
 cd apps/api
 npm install
-cp .env.example .env
 
-```
+Crie o arquivo `apps/api/.env` com as variáveis abaixo:
 
-Preencha as variáveis no arquivo `.env`:
-
-```
 DATABASE_URL="postgresql://usuario:senha@localhost:5432/controle_financeiro?schema=public"
-JWT_ACCESS_SECRET="sua-chave-secreta-access"
-JWT_REFRESH_SECRET="sua-chave-secreta-refresh"
+JWT_SECRET="sua-chave-secreta-aleatoria-com-pelo-menos-16-caracteres"
 PORT=3333
+NODE_ENV=development
+FRONTEND_URL="http://localhost:5173"
 
-```
+# Opcionais (usados pelo script prisma/seed.ts)
+SEED_USER_EMAIL="demo@controlefinanceiro.app"
+SEED_USER_PASSWORD="Demo@2026"
 
-Execute as migrations, popule os dados iniciais e inicie o servidor:
+Execute as migrations, gere o Prisma Client, popule a base inicial e inicie o servidor:
 
-```
 npx prisma migrate dev
-npx prisma db seed
+npx prisma generate
+npm run db:seed
 npm run dev
 
-```
+A API ficará disponível em `http://localhost:3333` e a documentação Swagger em `http://localhost:3333/docs`.
 
 ### 3. Configure o Front-end (`apps/web`)
 
 Em outro terminal:
 
-```
 cd apps/web
 npm install
-cp .env.example .env
 
-```
+Crie o arquivo `apps/web/.env`:
 
-Defina a URL da API no `.env`:
-
-```
 VITE_API_URL="http://localhost:3333"
-
-```
 
 Inicie a aplicação:
 
-```
 npm run dev
 
-```
+Acesse `http://localhost:5173`.
 
 ## Roadmap de Desenvolvimento
 
 ### Fase 1 — MVP Funcional (Uso Individual Diário)
-
-* \[ \] Setup do monorepo (`apps/web` + `apps/api`) com TypeScript, Fastify + Zod e Prisma
-
-* \[ \] Autenticação JWT (cadastro individual com seed automático de categorias padrão)
-
-* \[ \] CRUD e arquivamento de Contas, Categorias, Subcategorias e Estabelecimentos por usuário
-
-* \[ \] Lançamento de Receitas e Despesas simples com controle de status (`PENDING` / `PAID`)
+- [x] Setup do monorepo (`apps/web` + `apps/api`) com TypeScript, Fastify + Zod e Prisma 7
+- [x] Autenticação JWT (Access Token + Refresh Token em cookie `httpOnly` com renovação automática)
+- [x] CRUD e arquivamento de Contas/Cartões, Categorias, Subcategorias e Estabelecimentos
+- [x] Lançamento de Receitas e Despesas com filtros, busca e controle de status (`PENDING` / `PAID`)
 
 ### Fase 2 — Motor Financeiro & Espaço Familiar Opcional
+- [x] Motor atômico de parcelamentos (`InstallmentGroup`) com precisão em centavos
+- [x] Alocação automática de faturas por `closingDay` e pagamento via `INVOICE_PAYMENT` sem dupla contagem
+- [x] Despesas recorrentes/assinaturas com geração idempotente e alertas de cancelamento
+- [x] Rateio e controle de reembolsos de terceiros (`TransactionSplit`)
+- [x] Módulo de `Household` opcional com convites (`FAM-XXXX`), revogação e transferência de titularidade
 
-* \[ \] Motor atômico de parcelamentos (`InstallmentGroup`)
+### Fase 3 — Dashboards, Qualidade & Produção
+- [x] Painel de Orçamento Mensal (Previsto × Realizado, sub-tetos sem dupla contagem e cópia entre meses)
+- [x] Dashboard analítico com categorias expansíveis e projeção financeira de 6 meses
+- [x] Suíte de testes unitários automatizados com Vitest nas regras financeiras críticas
+- [x] Suporte a PWA (ícones e instalação na tela inicial no iOS/Android)
+- [x] Deploy em produção (Vercel + Render + Neon)
 
-* \[ \] Alocação automática de faturas por `closingDay` e pagamento sem dupla contagem
-
-* \[ \] Despesas recorrentes/assinaturas com geração idempotente e alerta de cancelamento
-
-* \[ \] Rateio e controle de reembolsos de terceiros (`TransactionSplit`)
-
-* \[ \] Criação opcional de `Household`, convites (`HouseholdInvite`) e visualização somente leitura de membros (`?scope=<memberId>`)
-
-### Fase 3 — Dashboards, Consolidação Familiar & Portfólio
-
-* \[ \] Painel de Orçamento Mensal (Previsto × Realizado)
-
-* \[ \] Projeção financeira para os próximos 6 meses
-
-* \[ \] Dashboard Familiar Consolidado (`?scope=household`) somando membros e abatendo rateios internos
-
-* \[ \] Testes unitários nas regras financeiras críticas (faturas, centavos e parcelamentos)
-
-* \[ \] Modo Demonstração (*Demo Mode*) com dados fictícios para avaliação rápida de recrutadores
-
-* \[ \] Deploy em produção (Front-end na Vercel, Back-end no Render/Railway e PostgreSQL no Neon)
+### Próximas Evoluções
+- [ ] Visualização somente leitura de outros membros da família (`?scope=<memberId>`)
+- [ ] Dashboard Familiar Consolidado (`?scope=household`) somando membros e abatendo rateios internos
+- [ ] Pipeline de CI (GitHub Actions) executando build e `npm test` a cada push
+- [x] Melhorias de UX para percepção de carregamento (*cold start* da API gratuita)
 
 ## Autor
 
-Desenvolvido por **Henrique Fantin** — Projeto criado para uso real em gestão financeira pessoal/familiar e demonstração de arquitetura full-stack.
+Desenvolvido por **Henrique Fantin** — projeto criado para uso real em gestão financeira pessoal/familiar e demonstração de arquitetura full-stack.
+
+* **GitHub:** [github.com/henriquefantin](https://github.com/henriquefantin)
+* **LinkedIn:** [linkedin.com/in/henrique-fantin/](https://www.linkedin.com/in/henrique-fantin/)
 
 ## Licença
 
