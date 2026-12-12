@@ -17,6 +17,7 @@ Sistema full-stack (PWA) de gestão financeira pessoal com espaço familiar opci
 > **E-mail:** `demo@controlefinanceiro.app` · **Senha:** `Demo@2026`
 > *Nota sobre hospedagem:* a API roda no plano gratuito do Render e entra em hibernação após 15 minutos de inatividade. A primeira requisição pode levar de 30 a 50 segundos para acordar o servidor.
 
+---
 
 ## Preview da Aplicação
 
@@ -28,6 +29,7 @@ Sistema full-stack (PWA) de gestão financeira pessoal com espaço familiar opci
 | :---: | :---: |
 | ![Faturas](docs/images/invoices.png) | <img src="docs/images/mobile.png" width="240" /> |
 
+---
 
 ## Sobre o Projeto
 
@@ -92,6 +94,7 @@ Para garantir integridade contábil e evitar bugs comuns em aplicações finance
 
 O projeto segue uma organização em **monorepo**, separando claramente interface, API e suíte de testes:
 
+```text
 controle-financeiro/
 └── apps/
     ├── web/                         # Front-end (React + Vite + TypeScript + Tailwind + shadcn/ui)
@@ -117,6 +120,7 @@ controle-financeiro/
             ├── routes/              # Router central e plugins de rotas por módulo
             ├── services/            # Regras de negócio financeiras (parcelamento, faturas, dashboard, família)
             └── types/               # Extensões de tipagem (@fastify/jwt)
+```
 
 ## Principais Endpoints da API
 
@@ -153,8 +157,10 @@ As regras financeiras críticas do back-end são validadas de forma automatizada
 * Projeção financeira de 6 meses e desalocação de parcelas encerradas;
 * Regras de integridade do módulo familiar (convites, expiração, concorrência e transferência de titularidade).
 
+```bash
 cd apps/api
 npm test
+```
 
 ## Como Executar Localmente
 
@@ -166,16 +172,21 @@ npm test
 
 ### 1. Clone o repositório
 
+```bash
 git clone [https://github.com/henriquefantin/controle-financeiro.git](https://github.com/henriquefantin/controle-financeiro.git)
 cd controle-financeiro
+```
 
 ### 2. Configure o Back-end (`apps/api`)
 
+```bash
 cd apps/api
 npm install
+```
 
 Crie o arquivo `apps/api/.env` com as variáveis abaixo:
 
+```env
 DATABASE_URL="postgresql://usuario:senha@localhost:5432/controle_financeiro?schema=public"
 JWT_SECRET="sua-chave-secreta-aleatoria-com-pelo-menos-16-caracteres"
 PORT=3333
@@ -185,13 +196,16 @@ FRONTEND_URL="http://localhost:5173"
 # Opcionais (usados pelo script prisma/seed.ts)
 SEED_USER_EMAIL="demo@controlefinanceiro.app"
 SEED_USER_PASSWORD="Demo@2026"
+```
 
 Execute as migrations, gere o Prisma Client, popule a base inicial e inicie o servidor:
 
+```bash
 npx prisma migrate dev
 npx prisma generate
 npm run db:seed
 npm run dev
+```
 
 A API ficará disponível em `http://localhost:3333` e a documentação Swagger em `http://localhost:3333/docs`.
 
@@ -199,16 +213,22 @@ A API ficará disponível em `http://localhost:3333` e a documentação Swagger 
 
 Em outro terminal:
 
+```bash
 cd apps/web
 npm install
+```
 
 Crie o arquivo `apps/web/.env`:
 
+```env
 VITE_API_URL="http://localhost:3333"
+```
 
 Inicie a aplicação:
 
+```bash
 npm run dev
+```
 
 Acesse `http://localhost:5173`.
 
