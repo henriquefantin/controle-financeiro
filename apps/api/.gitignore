@@ -4,5 +4,7 @@ node_modules
 
 /src/generated/
 /src/generated/prisma
-/prisma/seed-2026.ts
+/prisma/seed-2026*
+/prisma/migrations/seed/seed-2026*
+/prisma/README-SEED-2026.txt
 /prisma/Controle Financeiro.xlsx
