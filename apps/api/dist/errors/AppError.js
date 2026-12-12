@@ -1,9 +1,0 @@
-export class AppError extends Error {
-    statusCode;
-    constructor(message, statusCode = 400) {
-        super(message);
-        this.name = 'AppError';
-        this.statusCode = statusCode;
-    }
-}
-//# sourceMappingURL=AppError.js.map
