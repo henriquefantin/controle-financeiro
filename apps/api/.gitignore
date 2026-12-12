@@ -1,4 +1,10 @@
 node_modules
+dist/
+.agents/
+.claude/
+skills/
+.skills/
+
 # Keep environment variables out of version control
 .env
 

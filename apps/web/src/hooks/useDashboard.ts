@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
     getDashboardForecast,
     getDashboardSummary,
@@ -9,6 +9,7 @@ export function useDashboardSummary(year: number, month: number) {
     return useQuery({
         queryKey: ['dashboard', 'summary', year, month],
         queryFn: () => getDashboardSummary(year, month),
+        placeholderData: keepPreviousData,
     });
 }
 

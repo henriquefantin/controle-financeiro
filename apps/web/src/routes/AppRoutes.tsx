@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -13,11 +14,34 @@ import { SplitsPage } from '@/pages/splits/SplitsPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
 
 function FullScreenLoader() {
+    const [stage, setStage] = useState<'initial' | 'waking' | 'long'>('initial');
+
+    useEffect(() => {
+        const t1 = window.setTimeout(() => setStage('waking'), 3000);
+        const t2 = window.setTimeout(() => setStage('long'), 12000);
+
+        return () => {
+            window.clearTimeout(t1);
+            window.clearTimeout(t2);
+        };
+    }, []);
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                <span>Carregando sessão...</span>
+        <div className="flex min-h-screen items-center justify-center bg-background px-6">
+            <div className="flex max-w-sm flex-col items-center gap-3 text-center">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                <p className="text-sm font-medium text-foreground">
+                    {stage === 'initial' && 'Carregando sessão...'}
+                    {stage === 'waking' && 'Conectando ao servidor...'}
+                    {stage === 'long' && 'Iniciando o servidor após inatividade...'}
+                </p>
+                {stage !== 'initial' && (
+                    <p className="text-xs text-muted-foreground">
+                        {stage === 'waking'
+                            ? 'A primeira requisição pode levar alguns segundos.'
+                            : 'O plano gratuito hiberna quando fica sem uso. Já estamos quase prontos!'}
+                    </p>
+                )}
             </div>
         </div>
     );
